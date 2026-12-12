@@ -434,7 +434,7 @@ function loadUrl(url, success, failure) {
 function getTextToInject(success, failure) {
     var bundle = {};
 
-    var urls = ['js/webOS.js', 'css/webOS.css'];
+    var urls = ['js/webOS.js', 'css/webOS.css', 'js/profiles.js'];
 
     // imitate promises as they're borked in at least WebOS 2
     var looper = function (idx) {
@@ -480,10 +480,12 @@ function handoff(url, bundle) {
     function onLoad() {
         clearInterval(timer);
         contentFrame.contentDocument.removeEventListener('DOMContentLoaded', onLoad);
-        contentFrame.removeEventListener('load', onLoad);
 
         injectScriptText(contentFrame.contentDocument, 'window.AppInfo = ' + JSON.stringify(appInfo) + ';');
         injectScriptText(contentFrame.contentDocument, 'window.DeviceInfo = ' + JSON.stringify(deviceInfo) + ';');
+        // Show the profile picker once after the server handoff, not again on
+        // the iframe reload that happens after selecting a profile.
+        injectScriptText(contentFrame.contentDocument, 'window.JFP_FORCE_PICKER = true;');
 
         if (bundle.js) {
             injectScriptText(contentFrame.contentDocument, bundle.js);
